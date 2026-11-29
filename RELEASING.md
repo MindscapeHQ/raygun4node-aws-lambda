@@ -39,11 +39,14 @@ Investigate any unexpected dependency version, source URL, integrity hash, or in
 
 ### Install, build, and verify
 
+From the repository root, check both lockfiles for known malicious versions before installing or executing dependencies.
+The guard uses only Node's built-in modules and needs no dependency installation.
 Use the committed lockfiles and disable dependency lifecycle scripts, as CI does.
 Run the project build explicitly because `--ignore-scripts` also skips its `prepare` hook.
 The commands stop at the first failure; resolve it before continuing.
 
 ```bash copy Copy Release Checks
+node scripts/check-lockfiles.cjs &&
 npm ci --ignore-scripts &&
 npm run prepare &&
 npm test &&
@@ -58,7 +61,8 @@ npm --prefix example audit signatures &&
 npm run test:example
 ```
 
-Confirm the PR's supply-chain check passes before publishing. It also rejects known malicious package versions in both lockfiles.
+Confirm the PR's lockfile-guard and supply-chain checks pass before publishing.
+The build, formatting, example, and supply-chain jobs all require the lockfile guard to pass before they run.
 Valid registry signatures and provenance do not establish that a package is free of malware.
 
 ### Update CHANGELOG.md
